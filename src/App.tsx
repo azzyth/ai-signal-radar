@@ -4,6 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   setDoc,
@@ -279,6 +280,7 @@ export default function App() {
     async (cluster: SignalCluster) => {
       setIsSavingBookmark(true);
       try {
+        const hadUser = Boolean(auth.currentUser);
         let activeUser = auth.currentUser;
         if (!activeUser) {
           activeUser = await handleSignIn();
@@ -287,13 +289,17 @@ export default function App() {
 
         const docId = `${activeUser.uid}_${cluster.id}`.slice(0, 140);
         const ref = doc(db, 'bookmarks', docId);
-        if (bookmarkedClusterIds.has(cluster.id)) {
+        const alreadySaved =
+          bookmarkedClusterIds.has(cluster.id) ||
+          (!hadUser && (await getDoc(ref).catch(() => null))?.exists());
+
+        if (alreadySaved && hadUser) {
           try {
             await deleteDoc(ref);
           } catch (err) {
             handleFirestoreError(err, OperationType.DELETE, `bookmarks/${docId}`);
           }
-        } else {
+        } else if (!alreadySaved) {
           try {
             await setDoc(ref, {
               ownerId: activeUser.uid,
@@ -454,9 +460,10 @@ export default function App() {
         {/* Desktop Navigation Strip */}
         <nav
           aria-label="Primary sections"
-          className="sticky top-0 z-20 mx-auto mt-3 hidden max-w-[1440px] px-8 lg:block"
+          className="sticky top-0 z-20 mt-3 hidden border-y border-[var(--color-cyan-veil)]/12 bg-[#090E14]/90 backdrop-blur-md lg:block"
         >
-          <div className="veil-panel inline-flex items-center gap-1 rounded-xl p-1">
+          <div className="mx-auto max-w-[1440px] px-8 py-1.5">
+            <div className="inline-flex items-center gap-1 rounded-xl">
             {(
               [
                 { id: 'feed', label: 'Signal Feed', icon: Sparkles, badge: filteredClusters.length },
@@ -492,6 +499,7 @@ export default function App() {
                 </button>
               );
             })}
+            </div>
           </div>
         </nav>
 
@@ -608,9 +616,18 @@ export default function App() {
                       return (
                         <article
                           key={cluster.id}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => {
                             setSelectedId(cluster.id);
                             setMobileDrawerOpen(true);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedId(cluster.id);
+                              setMobileDrawerOpen(true);
+                            }
                           }}
                           className={`cursor-pointer rounded-2xl p-3.5 sm:p-4 ${
                             isSelected ? 'veil-row-selected' : 'veil-row'

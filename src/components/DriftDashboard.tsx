@@ -167,7 +167,9 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
                 {src.note && <p className="mt-1 text-xs text-[var(--color-mist)]">{src.note}</p>}
               </div>
               <div className="text-right font-[var(--font-mono)] text-xs tabular-nums">
-                <div className="text-[var(--color-ivory)]">{src.count} posts</div>
+                <div className="text-[var(--color-ivory)]">
+                  {src.count} {src.count === 1 ? 'post' : 'posts'}
+                </div>
                 {typeof src.latencyMs === 'number' && (
                   <div className="text-[var(--color-mist-dim)]">{src.latencyMs}ms</div>
                 )}

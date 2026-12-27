@@ -7,6 +7,7 @@ import {
   cosineSimilarity,
   scoreAgenticUtility,
 } from '../lib/mlEngine.js';
+import { decodeEntities, STRICT_AI_REGEX, truncateClean } from '../lib/ingestion.js';
 
 import type { DriftSnapshot, SignalCluster } from '../src/types';
 
@@ -115,8 +116,25 @@ describe('Equus Radar ML Engine', () => {
     ];
     const snap = computeDriftSnapshot(clusters, 6, [], now) as DriftSnapshot;
     expect(snap.overallPsi).toBeGreaterThanOrEqual(0);
+    expect(snap.overallPsi).toBeLessThan(2);
     expect(snap.gaitState).toBe('GALLOP');
     expect(snap.dedupRatio).toBe(0.5);
     expect(snap.topicDistribution).toHaveLength(6);
+  });
+
+  it('decodes hex/decimal HTML entities and truncates summaries cleanly at word boundaries', () => {
+    expect(decodeEntities('No need to pay $200&#x2F;month &amp; it&#39;s open')).toBe(
+      "No need to pay $200/month & it's open"
+    );
+    const truncated = truncateClean('Alpha beta gamma delta epsilon zeta eta theta', 26);
+    expect(truncated.endsWith('…')).toBe(true);
+    expect(truncated).not.toMatch(/delt…$/);
+  });
+
+  it('filters out non-AI posts while keeping real agentic AI signals', () => {
+    expect(STRICT_AI_REGEX.test('Pelican brass band Christmas carols')).toBe(false);
+    expect(STRICT_AI_REGEX.test('datasette-export-database 0.3a3')).toBe(false);
+    expect(STRICT_AI_REGEX.test('Show HN: Open-Source Coding Agent with MCP tool calling')).toBe(true);
+    expect(STRICT_AI_REGEX.test('Qwen3 open weights benchmarked on SWE-bench')).toBe(true);
   });
 });

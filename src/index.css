@@ -123,6 +123,15 @@ select:focus-visible {
   text-shadow: 0 0 12px rgba(107, 176, 188, 0.42);
 }
 
+@keyframes veilBreath {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+
+.veil-canvas-breath {
+  animation: veilBreath 9s ease-in-out infinite;
+}
+
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

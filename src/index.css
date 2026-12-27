@@ -5,17 +5,17 @@
   --font-sans: "Onest", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-void: #0b121b;
-  --color-slate-deep: #111b27;
-  --color-slate-wash: #162332;
-  --color-slate-hover: #1b2b3d;
-  --color-ivory: #eff2ee;
-  --color-mist: #9db4b8;
-  --color-mist-dim: #738b91;
-  --color-gold: #dfc27d;
-  --color-celadon: #7fb9b2;
-  --color-skywash: #a7c7e7;
-  --color-coral: #d98276;
+  --color-void: #090e14;
+  --color-obsidian: #0d141c;
+  --color-obsidian-soft: #131d27;
+  --color-obsidian-hover: #182532;
+  --color-ivory: #eaf0f2;
+  --color-mist: #8da5ad;
+  --color-mist-dim: #5f7780;
+  --color-cyan-veil: #6bb0bc;
+  --color-cyan-bright: #8ad0dc;
+  --color-gold: #d8ba74;
+  --color-crimson: #c95b55;
 }
 
 :root {
@@ -32,18 +32,17 @@ body {
   min-height: 100vh;
   background-color: var(--color-void);
   color: var(--color-ivory);
-  caret-color: var(--color-gold);
+  caret-color: var(--color-cyan-bright);
 }
 
 ::selection {
-  background-color: rgba(223, 194, 125, 0.28);
+  background-color: rgba(107, 176, 188, 0.30);
   color: var(--color-ivory);
 }
 
-/* Custom hairline scrollbars tinted from the painting palette */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(157, 180, 184, 0.24) transparent;
+  scrollbar-color: rgba(107, 176, 188, 0.25) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -52,7 +51,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(157, 180, 184, 0.24);
+  background: rgba(107, 176, 188, 0.25);
   border-radius: 999px;
 }
 
@@ -68,7 +67,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-cyan-bright);
   outline-offset: 2px;
 }
 
@@ -76,22 +75,54 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth painterly atmospheric fade from the ethereal horses canvas into the indigo ground */
-.ethereal-canvas-mask {
-  background:
-    linear-gradient(90deg, rgba(11, 18, 27, 0.94) 0%, rgba(11, 18, 27, 0.72) 44%, rgba(11, 18, 27, 0.22) 78%, rgba(11, 18, 27, 0.56) 100%),
-    linear-gradient(180deg, rgba(11, 18, 27, 0.30) 0%, rgba(11, 18, 27, 0.14) 48%, rgba(11, 18, 27, 0.98) 100%);
+/* Smoked obsidian glass panels floating cleanly over the living ASCII canvas */
+.veil-panel {
+  background: rgba(11, 16, 22, 0.80);
+  border: 1px solid rgba(114, 180, 190, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.veil-panel-strong {
+  background: rgba(10, 15, 21, 0.88);
+  border: 1px solid rgba(114, 180, 190, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.veil-row {
+  background: rgba(11, 16, 22, 0.76);
+  border: 1px solid rgba(114, 180, 190, 0.13);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.veil-row:hover {
+  background: rgba(17, 25, 34, 0.86);
+  border-color: rgba(114, 180, 190, 0.30);
+}
+
+.veil-row-selected {
+  background: rgba(18, 29, 38, 0.90);
+  border: 1px solid rgba(107, 176, 188, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .ascii-equus {
   font-family: var(--font-mono);
-  line-height: 1.08;
-  letter-spacing: 0.02em;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
   white-space: pre;
   user-select: none;
 }
 
-/* Safe area padding for Android / Capacitor bottom navigation */
+.ascii-cyan-glow {
+  color: var(--color-cyan-bright);
+  text-shadow: 0 0 12px rgba(107, 176, 188, 0.42);
+}
+
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

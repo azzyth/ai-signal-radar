@@ -1,6 +1,6 @@
-import { Activity, CheckCircle2, AlertTriangle, Radio } from 'lucide-react';
+import { Activity, AlertTriangle, CheckCircle2, Radio } from 'lucide-react';
 import type { DriftSnapshot } from '../types';
-import { COMPACT_EQUUS_CREST } from '../lib/asciiHorses';
+import { CYAN_HORSE_FRAMES } from '../lib/asciiHorses';
 
 interface DriftDashboardProps {
   drift: DriftSnapshot | null;
@@ -9,27 +9,30 @@ interface DriftDashboardProps {
 export function DriftDashboard({ drift }: DriftDashboardProps) {
   if (!drift) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-8 text-center">
-        <p className="text-sm text-[var(--color-mist)]">Waiting for the first ingestion pass to compute PSI drift metrics...</p>
+      <section className="veil-panel rounded-2xl p-8 text-center">
+        <p className="text-sm text-[var(--color-mist)]">
+          Waiting for the first ingestion pass to compute PSI drift metrics...
+        </p>
       </section>
     );
   }
 
   const driftColor =
     drift.driftState === 'Significant Drift'
-      ? 'text-[var(--color-coral)] border-[var(--color-coral)]/40 bg-[var(--color-coral)]/12'
+      ? 'text-[#eb918c] border-[var(--color-crimson)]/45 bg-[var(--color-crimson)]/14'
       : drift.driftState === 'Moderate Shift'
-        ? 'text-[var(--color-gold)] border-[var(--color-gold)]/40 bg-[var(--color-gold)]/12'
-        : 'text-[var(--color-celadon)] border-[var(--color-celadon)]/40 bg-[var(--color-celadon)]/12';
+        ? 'text-[var(--color-gold)] border-[var(--color-gold)]/45 bg-[var(--color-gold)]/12'
+        : 'text-[var(--color-cyan-bright)] border-[var(--color-cyan-veil)]/45 bg-[var(--color-cyan-veil)]/14';
 
   return (
-    <div className="space-y-6">
-      {/* Top PSI & Pipeline Summary Row */}
+    <div className="space-y-5">
       <section className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-[var(--color-mist)]">Population Stability Index (PSI)</h2>
-            <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${driftColor}`}>
+        <div className="veil-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-[var(--color-mist)]">
+              Population Stability Index (PSI)
+            </h2>
+            <span className={`rounded-md border px-2 py-0.5 font-[var(--font-mono)] text-[11px] font-medium ${driftColor}`}>
               {drift.driftState}
             </span>
           </div>
@@ -37,13 +40,15 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
             {drift.overallPsi.toFixed(4)}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[var(--color-mist)]">
-            Thresholds: &lt; 0.10 Stable · 0.10–0.25 Moderate Shift · ≥ 0.25 Significant Drift across agentic topics.
+            Thresholds: &lt; 0.10 Stable · 0.10–0.25 Moderate Shift · ≥ 0.25 Significant Drift.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5">
-          <h2 className="text-sm font-medium text-[var(--color-mist)]">TF-IDF Deduplication Compression</h2>
-          <div className="mt-3 font-[var(--font-mono)] text-3xl font-semibold text-[var(--color-celadon)] tabular-nums">
+        <div className="veil-panel rounded-2xl p-5">
+          <h2 className="text-sm font-medium text-[var(--color-mist)]">
+            TF-IDF Deduplication Compression
+          </h2>
+          <div className="mt-3 font-[var(--font-mono)] text-3xl font-semibold text-[var(--color-cyan-bright)] tabular-nums">
             {Math.round(drift.dedupRatio * 100)}%
           </div>
           <p className="mt-2 font-[var(--font-mono)] text-xs text-[var(--color-mist)] tabular-nums">
@@ -51,34 +56,33 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
           </p>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5">
+        <div className="veil-panel flex items-center justify-between rounded-2xl p-5">
           <div>
             <h2 className="text-sm font-medium text-[var(--color-mist)]">Peak Burst Velocity</h2>
             <div className="mt-3 font-[var(--font-mono)] text-3xl font-semibold text-[var(--color-gold)] tabular-nums">
               +{(drift.topVelocityZ ?? 0).toFixed(2)}σ
             </div>
-            <p className="mt-2 text-xs text-[var(--color-mist)]">
-              Current herd gait: <strong className="text-[var(--color-ivory)]">{drift.gaitState}</strong>
+            <p className="mt-2 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
+              Gait: <strong className="text-[var(--color-cyan-bright)]">{drift.gaitState}</strong>
             </p>
           </div>
-          <pre aria-hidden="true" className="ascii-equus text-[10px] text-[var(--color-gold)]/75">
-            {COMPACT_EQUUS_CREST}
+          <pre aria-hidden="true" className="ascii-equus ascii-cyan-glow text-[6.5px] opacity-85">
+            {CYAN_HORSE_FRAMES[0]}
           </pre>
         </div>
       </section>
 
-      {/* Topic Share Drift Table */}
-      <section className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5 sm:p-6">
+      <section className="veil-panel rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
               Topic Distribution Shift (24h vs Baseline)
             </h2>
             <p className="mt-1 text-xs text-[var(--color-mist)]">
-              Tracks which agentic categories are surging relative to the historical baseline distribution.
+              Cyan fill shows live 24h topic share; relic gold marker marks expected baseline share.
             </p>
           </div>
-          <Activity className="h-4 w-4 text-[var(--color-celadon)]" />
+          <Activity className="h-4 w-4 text-[var(--color-cyan-veil)]" />
         </div>
 
         <div className="mt-5 overflow-x-auto">
@@ -95,7 +99,7 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
             </thead>
             <tbody className="divide-y divide-white/8 font-[var(--font-mono)] text-xs tabular-nums">
               {drift.topicDistribution.map((row) => (
-                <tr key={row.category} className="hover:bg-white/[0.02]">
+                <tr key={row.category} className="hover:bg-white/[0.03]">
                   <td className="py-3 font-[var(--font-sans)] text-sm font-medium text-[var(--color-ivory)]">
                     {row.category}
                   </td>
@@ -104,18 +108,18 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
                   <td
                     className={`py-3 ${
                       row.deltaPct > 3
-                        ? 'text-[var(--color-gold)]'
+                        ? 'text-[var(--color-cyan-bright)]'
                         : row.deltaPct < -3
-                          ? 'text-[var(--color-coral)]'
+                          ? 'text-[#eb918c]'
                           : 'text-[var(--color-mist)]'
                     }`}
                   >
                     {row.deltaPct >= 0 ? `+${row.deltaPct.toFixed(1)}%` : `${row.deltaPct.toFixed(1)}%`}
                   </td>
                   <td className="py-3 pr-4">
-                    <div className="relative h-2.5 w-36 overflow-hidden rounded-full bg-white/8">
+                    <div className="relative h-2 w-36 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-[var(--color-celadon)]"
+                        className="h-full rounded-full bg-[var(--color-cyan-veil)]"
                         style={{ width: `${Math.min(100, row.actualShare * 2)}%` }}
                       />
                       <div
@@ -135,35 +139,32 @@ export function DriftDashboard({ drift }: DriftDashboardProps) {
         </div>
       </section>
 
-      {/* Upstream Source Pipeline Health */}
-      <section className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5 sm:p-6">
+      <section className="veil-panel rounded-2xl p-5 sm:p-6">
         <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
           Live Source Adapter Health
         </h2>
         <p className="mt-1 text-xs text-[var(--color-mist)]">
-          Real-time status of every Reddit, Hacker News, arXiv, AI Lab RSS, and X/Twitter connector.
+          Latency and status across Reddit, Hacker News, arXiv, AI Lab RSS, and X connectors.
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {drift.sourceHealth.map((src) => (
             <div
               key={`${src.platform}-${src.name}`}
-              className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-[var(--color-void)]/55 p-3.5"
+              className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-[#090E14]/75 p-3.5"
             >
               <div>
                 <div className="flex items-center gap-2 text-sm font-medium text-[var(--color-ivory)]">
                   {src.status === 'live' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-celadon)]" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-cyan-bright)]" />
                   ) : src.status === 'standby' ? (
                     <Radio className="h-3.5 w-3.5 text-[var(--color-gold)]" />
                   ) : (
-                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--color-coral)]" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-[#eb918c]" />
                   )}
                   <span>{src.name}</span>
                 </div>
-                {src.note && (
-                  <p className="mt-1 text-xs text-[var(--color-mist)]">{src.note}</p>
-                )}
+                {src.note && <p className="mt-1 text-xs text-[var(--color-mist)]">{src.note}</p>}
               </div>
               <div className="text-right font-[var(--font-mono)] text-xs tabular-nums">
                 <div className="text-[var(--color-ivory)]">{src.count} posts</div>

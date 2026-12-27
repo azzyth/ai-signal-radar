@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, Radio, Trash2, RefreshCw } from 'lucide-react';
+import { Plus, Radio, RefreshCw, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { DefaultLeaker, WatchlistSource } from '../types';
 
@@ -65,7 +65,7 @@ export function WatchlistView({
       await onAddSource({
         platform,
         handle: trimmedHandle,
-        feedUrl: trimmedUrl,
+        feedUrl: trimmedUrl.replace(/^HTTP(S?):\/\//i, (_, s) => `http${s ? 's' : ''}://`),
         focusTag,
       });
       setHandle('');
@@ -76,15 +76,14 @@ export function WatchlistView({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      {/* Add Custom Leaker / Subreddit / X Bridge */}
-      <section className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5 sm:p-6">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <section className="veil-panel rounded-2xl p-5 sm:p-6">
         <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
           Track a Leaker, Subreddit, or X Bridge
         </h2>
         <p className="mt-1.5 text-sm text-[var(--color-mist)]">
           Add custom Reddit communities or paste an RSSHub / Nitter bridge URL for X leakers. Your
-          custom sources merge directly into live clustering when you sync.
+          custom sources merge directly into live clustering on sync.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -94,7 +93,7 @@ export function WatchlistView({
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value as 'x' | 'reddit' | 'rss')}
-                className="w-full rounded-xl border border-white/15 bg-[var(--color-void)] px-3 py-2 text-sm text-[var(--color-ivory)]"
+                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3 py-2 text-sm text-[var(--color-ivory)]"
               >
                 <option value="x">X / Twitter Leaker (Bridge or API)</option>
                 <option value="reddit">Reddit Subreddit</option>
@@ -107,7 +106,7 @@ export function WatchlistView({
               <select
                 value={focusTag}
                 onChange={(e) => setFocusTag(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[var(--color-void)] px-3 py-2 text-sm text-[var(--color-ivory)]"
+                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3 py-2 text-sm text-[var(--color-ivory)]"
               >
                 {FOCUS_TAGS.map((tag) => (
                   <option key={tag} value={tag}>
@@ -134,7 +133,7 @@ export function WatchlistView({
                     ? 'e.g. @testingcatalog'
                     : 'e.g. Anthropic Engineering'
               }
-              className="w-full rounded-xl border border-white/15 bg-[var(--color-void)] px-3.5 py-2 text-sm text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
+              className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3.5 py-2 text-sm text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
             />
           </label>
 
@@ -153,13 +152,13 @@ export function WatchlistView({
                     ? 'https://rsshub.example/twitter/user/testingcatalog'
                     : 'https://example.com/feed.xml'
                 }
-                className="w-full rounded-xl border border-white/15 bg-[var(--color-void)] px-3.5 py-2 font-[var(--font-mono)] text-xs text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
+                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3.5 py-2 font-[var(--font-mono)] text-xs text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
               />
             </label>
           )}
 
           {formError && (
-            <p role="alert" className="text-xs text-[var(--color-coral)]">
+            <p role="alert" className="text-xs text-[#eb918c]">
               {formError}
             </p>
           )}
@@ -168,9 +167,9 @@ export function WatchlistView({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/45 bg-[var(--color-gold)]/15 px-4 py-2 text-xs font-medium text-[var(--color-ivory)] transition hover:bg-[var(--color-gold)]/25 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--color-cyan-veil)] px-4 py-2 text-xs font-semibold text-[#081016] transition hover:bg-[var(--color-cyan-bright)] disabled:opacity-50"
             >
-              <Plus className="h-3.5 w-3.5 text-[var(--color-gold)]" />
+              <Plus className="h-3.5 w-3.5" />
               <span>{user ? 'Add to Watchlist' : 'Sign in & Save Source'}</span>
             </button>
 
@@ -179,16 +178,15 @@ export function WatchlistView({
                 type="button"
                 onClick={onSyncWithWatchlist}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs text-[var(--color-ivory)] transition hover:border-[var(--color-celadon)]/50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-cyan-veil)]/35 bg-white/5 px-3.5 py-2 text-xs text-[var(--color-ivory)] transition hover:border-[var(--color-cyan-bright)]"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[var(--color-celadon)] ${isRefreshing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-[var(--color-cyan-bright)] ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>Sync with My Watchlist</span>
               </button>
             )}
           </div>
         </form>
 
-        {/* User's Saved Watchlist */}
         <div className="mt-6 border-t border-white/10 pt-5">
           <h3 className="text-sm font-medium text-[var(--color-ivory)]">
             Your Custom Watchlist ({watchlists.length})
@@ -206,11 +204,11 @@ export function WatchlistView({
               {watchlists.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[var(--color-void)]/55 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090E14]/75 px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-white/8 px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase text-[var(--color-gold)]">
+                      <span className="rounded bg-[var(--color-cyan-veil)]/15 px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase text-[var(--color-cyan-bright)]">
                         {item.platform}
                       </span>
                       <span className="truncate text-sm font-medium text-[var(--color-ivory)]">
@@ -228,7 +226,7 @@ export function WatchlistView({
                     type="button"
                     onClick={() => onDeleteSource(item.id)}
                     aria-label={`Remove ${item.handle}`}
-                    className="rounded-lg p-1.5 text-[var(--color-mist)] transition hover:bg-white/10 hover:text-[var(--color-coral)]"
+                    className="rounded-lg p-1.5 text-[var(--color-mist)] transition hover:bg-white/10 hover:text-[#eb918c]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -239,11 +237,10 @@ export function WatchlistView({
         </div>
       </section>
 
-      {/* Curated Default Radar Roster */}
       <section className="space-y-5">
-        <div className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5 sm:p-6">
+        <div className="veil-panel rounded-2xl p-5 sm:p-6">
           <div className="flex items-center gap-2">
-            <Radio className="h-4 w-4 text-[var(--color-celadon)]" />
+            <Radio className="h-4 w-4 text-[var(--color-cyan-bright)]" />
             <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
               Active Built-in Reddit &amp; Research Feeds
             </h2>
@@ -252,30 +249,30 @@ export function WatchlistView({
             {defaultSubreddits.map((sub) => (
               <span
                 key={sub}
-                className="rounded-full border border-[var(--color-celadon)]/30 bg-[var(--color-celadon)]/10 px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--color-ivory)]"
+                className="rounded-lg border border-[var(--color-cyan-veil)]/35 bg-[var(--color-cyan-veil)]/12 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-ivory)]"
               >
                 r/{sub}
               </span>
             ))}
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
-              Hacker News (Agentic Query)
+            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
+              Hacker News (Agentic)
             </span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
+            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
               arXiv cs.AI
             </span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
+            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
               Hugging Face &amp; Lab RSS
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[var(--color-slate-deep)] p-5 sm:p-6">
+        <div className="veil-panel rounded-2xl p-5 sm:p-6">
           <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
             Curated X / Twitter AI Leaker Roster
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-mist)]">
             Automatically queried when an X API bearer token or RSS bridge URL is connected. Click
-            any handle to prefill the bridge form on the left.
+            any handle to prefill the bridge form.
           </p>
 
           <ul className="mt-4 divide-y divide-white/8">
@@ -294,7 +291,7 @@ export function WatchlistView({
                     setHandle(leaker.handle);
                     setFocusTag(leaker.focus);
                   }}
-                  className="rounded-full border border-white/12 px-2.5 py-1 text-xs text-[var(--color-gold)] transition hover:border-[var(--color-gold)]/45 hover:bg-[var(--color-gold)]/10"
+                  className="rounded-lg border border-[var(--color-cyan-veil)]/30 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-cyan-bright)] transition hover:bg-[var(--color-cyan-veil)]/16"
                 >
                   Prefill
                 </button>

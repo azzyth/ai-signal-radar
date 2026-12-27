@@ -1,0 +1,175 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection clusters/{clusterId}: Server-ingested agentic AI signal clusters (written by firebase-admin only; public read-only demo).
+// - Collection driftSnapshots/{snapshotId}: Server-computed PSI topic drift snapshots (written by firebase-admin only; public read-only demo).
+// - Collection bookmarks/{bookmarkId}: User-owned saved signals -> ownerId (string, immutable, <=128), clusterId (string, immutable, <=120), headline (string, <=280), category (enum string), verdict (enum string), signalScore (number, 0..100), primaryUrl (empty or http/https URL, <=600), note (string, <=400), savedAt (ISO string, immutable, <=64).
+// - Collection watchlists/{watchlistId}: User-owned tracked sources -> ownerId (string, immutable, <=128), platform ('x'|'reddit'|'rss'), handle (string, <=80), feedUrl (empty or http/https URL, <=500), focusTag (enum string), credibilityWeight (number, 0..1), createdAt (ISO string, immutable, <=64).
+//
+// Access Matrix:
+// - clusters/{clusterId}: get/list = public (requested public read-only demo); create/update/delete = denied (server Admin SDK only).
+// - driftSnapshots/{snapshotId}: get/list = public (requested public read-only demo); create/update/delete = denied (server Admin SDK only).
+// - bookmarks/{bookmarkId}: get/list/delete = owner (resource.data.ownerId == request.auth.uid); create = authenticated owner with valid schema; update = owner with valid schema and immutable ownerId, clusterId, savedAt.
+// - watchlists/{watchlistId}: get/list/delete = owner (resource.data.ownerId == request.auth.uid); create = authenticated owner with valid schema; update = owner with valid schema and immutable ownerId, createdAt.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() <= 600
+        && (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidCategory(cat) {
+      return cat is string
+        && cat in [
+          'Coding Agents',
+          'MCP & Skills',
+          'Models & Weights',
+          'Evals & Harnesses',
+          'Leaks & Rumors',
+          'Infra & Latency'
+        ];
+    }
+
+    function isValidVerdict(verdict) {
+      return verdict is string
+        && verdict in ['Confirmed', 'Corroborated', 'Leak / Rumor', 'Hype'];
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'clusterId',
+          'headline',
+          'category',
+          'verdict',
+          'signalScore',
+          'primaryUrl',
+          'note',
+          'savedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'clusterId',
+          'headline',
+          'category',
+          'verdict',
+          'signalScore',
+          'primaryUrl',
+          'note',
+          'savedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.clusterId is string
+        && data.clusterId.size() > 0
+        && data.clusterId.size() <= 120
+        && data.headline is string
+        && data.headline.size() > 0
+        && data.headline.size() <= 280
+        && isValidCategory(data.category)
+        && isValidVerdict(data.verdict)
+        && data.signalScore is number
+        && data.signalScore >= 0
+        && data.signalScore <= 100
+        && data.primaryUrl is string
+        && (data.primaryUrl == '' || isValidUrl(data.primaryUrl))
+        && data.note is string
+        && data.note.size() <= 400
+        && data.savedAt is string
+        && data.savedAt.size() >= 10
+        && data.savedAt.size() <= 64;
+    }
+
+    function isValidWatchlist(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'platform',
+          'handle',
+          'feedUrl',
+          'focusTag',
+          'credibilityWeight',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'platform',
+          'handle',
+          'feedUrl',
+          'focusTag',
+          'credibilityWeight',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.platform is string
+        && data.platform in ['x', 'reddit', 'rss']
+        && data.handle is string
+        && data.handle.size() > 0
+        && data.handle.size() <= 80
+        && data.feedUrl is string
+        && data.feedUrl.size() <= 500
+        && (data.feedUrl == '' || isValidUrl(data.feedUrl))
+        && isValidCategory(data.focusTag)
+        && data.credibilityWeight is number
+        && data.credibilityWeight >= 0
+        && data.credibilityWeight <= 1
+        && data.createdAt is string
+        && data.createdAt.size() >= 10
+        && data.createdAt.size() <= 64;
+    }
+
+    match /clusters/{clusterId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /driftSnapshots/{snapshotId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidBookmark(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidBookmark(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'clusterId', 'savedAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /watchlists/{watchlistId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWatchlist(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidWatchlist(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

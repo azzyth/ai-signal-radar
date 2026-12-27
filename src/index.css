@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Spectral", Georgia, serif;
+  --font-sans: "Onest", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-void: #0b121b;
+  --color-slate-deep: #111b27;
+  --color-slate-wash: #162332;
+  --color-slate-hover: #1b2b3d;
+  --color-ivory: #eff2ee;
+  --color-mist: #9db4b8;
+  --color-mist-dim: #738b91;
+  --color-gold: #dfc27d;
+  --color-celadon: #7fb9b2;
+  --color-skywash: #a7c7e7;
+  --color-coral: #d98276;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: var(--color-void);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-void);
+  color: var(--color-ivory);
+  caret-color: var(--color-gold);
+}
+
+::selection {
+  background-color: rgba(223, 194, 125, 0.28);
+  color: var(--color-ivory);
+}
+
+/* Custom hairline scrollbars tinted from the painting palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(157, 180, 184, 0.24) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(157, 180, 184, 0.24);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth painterly atmospheric fade from the ethereal horses canvas into the indigo ground */
+.ethereal-canvas-mask {
+  background:
+    linear-gradient(90deg, rgba(11, 18, 27, 0.94) 0%, rgba(11, 18, 27, 0.72) 44%, rgba(11, 18, 27, 0.22) 78%, rgba(11, 18, 27, 0.56) 100%),
+    linear-gradient(180deg, rgba(11, 18, 27, 0.30) 0%, rgba(11, 18, 27, 0.14) 48%, rgba(11, 18, 27, 0.98) 100%);
+}
+
+.ascii-equus {
+  font-family: var(--font-mono);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  white-space: pre;
+  user-select: none;
+}
+
+/* Safe area padding for Android / Capacitor bottom navigation */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

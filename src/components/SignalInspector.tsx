@@ -1,7 +1,7 @@
-import { Bookmark, BookmarkCheck, ExternalLink, Layers, Sparkles, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, X } from 'lucide-react';
 import type { SignalCluster, SignalVerdict } from '../types';
-import { STANDING_EQUUS } from '../lib/asciiHorses';
-import { getPaintingForCategory } from '../lib/paintings';
+import { getPaintingForCategory, type MedievalPainting } from '../lib/paintings';
+import { AsciiDitherPlate } from './AsciiDitherPlate';
 
 interface SignalInspectorProps {
   cluster: SignalCluster | null;
@@ -9,21 +9,29 @@ interface SignalInspectorProps {
   isSavingBookmark: boolean;
   onToggleBookmark: (cluster: SignalCluster) => void;
   onCloseMobile?: () => void;
+  overridePainting?: MedievalPainting | null;
+  onSelectPainting?: (painting: MedievalPainting) => void;
 }
 
-const VERDICT_STYLES: Record<SignalVerdict, string> = {
-  Confirmed: 'border-[var(--color-cyan-veil)]/45 bg-[var(--color-cyan-veil)]/14 text-[var(--color-cyan-bright)]',
-  Corroborated: 'border-[#8fbac4]/40 bg-[#8fbac4]/12 text-[#b6dce4]',
-  'Leak / Rumor': 'border-[var(--color-gold)]/45 bg-[var(--color-gold)]/12 text-[var(--color-gold)]',
-  Hype: 'border-[var(--color-crimson)]/45 bg-[var(--color-crimson)]/14 text-[#eb918c]',
+export function blockMeter(percent: number, slots = 10): string {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const filled = Math.round((clamped / 100) * slots);
+  return `${'█'.repeat(filled)}${'░'.repeat(slots - filled)}`;
+}
+
+export const VERDICT_STAMP: Record<SignalVerdict, string> = {
+  Confirmed: 'bg-[var(--color-verdigris)] text-[#101311]',
+  Corroborated: 'bg-[var(--color-bone)] text-[#121311]',
+  'Leak / Rumor': 'bg-[var(--color-amber)] text-[#121311]',
+  Hype: 'bg-[var(--color-crimson)] text-[#121311]',
 };
 
 const PLATFORM_LABELS: Record<string, string> = {
-  reddit: 'Reddit',
-  hn: 'Hacker News',
-  arxiv: 'arXiv',
-  labs: 'AI Labs',
-  x: 'X / Bridge',
+  reddit: 'REDDIT',
+  hn: 'HN',
+  arxiv: 'ARXIV',
+  labs: 'LABS',
+  x: 'X_BRIDGE',
 };
 
 function formatTime(iso: string): string {
@@ -43,146 +51,172 @@ export function SignalInspector({
   isSavingBookmark,
   onToggleBookmark,
   onCloseMobile,
+  overridePainting,
+  onSelectPainting,
 }: SignalInspectorProps) {
+  const painting = overridePainting || getPaintingForCategory(cluster?.category);
+  const plateCode = cluster ? `SIG_${cluster.id.slice(-4).toUpperCase()}` : 'PLATE_0000';
+
   if (!cluster) {
     return (
-      <aside className="veil-panel-strong flex flex-col items-center justify-center rounded-2xl p-8 text-center">
-        <pre aria-hidden="true" className="ascii-equus ascii-cyan-glow text-[8.5px] opacity-80">
-          {STANDING_EQUUS}
-        </pre>
-        <h2 className="mt-5 font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
-          Select a Signal Cluster
-        </h2>
-        <p className="mt-2 max-w-xs text-sm text-[var(--color-mist)]">
-          Inspect cross-platform corroboration, velocity burst z-scores, and agentic workflow impact.
+      <aside className="cloister-panel p-4 sm:p-5">
+        <AsciiDitherPlate
+          painting={painting}
+          plateCode={plateCode}
+          onSelectPainting={onSelectPainting}
+        />
+        <p className="mt-4 border-t border-[var(--color-grid-line)] pt-4 font-pixel text-[11px] text-[var(--color-ash)]">
+          SELECT A ROW FROM THE DEPARTURE BOARD TO INSPECT CROSS-PLATFORM CLUSTERS AND ML WEIGHTS.
         </p>
       </aside>
     );
   }
 
-  const painting = getPaintingForCategory(cluster.category);
+  const velocityPct = Math.max(0, Math.min(100, Math.round(((cluster.velocityZScore + 1) / 4) * 100)));
 
   return (
-    <aside className="veil-panel-strong flex flex-col rounded-2xl p-5 sm:p-6">
-      {/* Medieval Painting Plate + Headline */}
-      <div className="flex items-start gap-3.5">
-        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[var(--color-cyan-veil)]/30 bg-[#090E14]">
-          <img
-            src={painting.src}
-            alt={`${painting.title} by ${painting.artist}`}
-            className="h-full w-full object-cover"
-          />
+    <aside className="cloister-panel space-y-4 p-4 sm:p-5">
+      {/* Top Action Strip on mobile */}
+      {onCloseMobile && (
+        <div className="flex items-center justify-between border-b border-[var(--color-grid-line)] pb-2 lg:hidden">
+          <span className="font-pixel text-[11px] text-[var(--color-amber)]">SIGNAL_DETAIL</span>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close details"
+            className="border border-[var(--color-grid-line)] p-1 text-[var(--color-ash)] hover:text-[var(--color-bone)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Medieval Oil Painting Plate + Live 1-Bit Dither Preview */}
+      <AsciiDitherPlate
+        painting={painting}
+        plateCode={plateCode}
+        onSelectPainting={onSelectPainting}
+      />
+
+      {/* Verdict + Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-grid-line)] pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`px-2 py-0.5 font-pixel text-[11px] font-normal uppercase ${
+              VERDICT_STAMP[cluster.verdict] || VERDICT_STAMP.Corroborated
+            }`}
+          >
+            [ {cluster.verdict === 'Leak / Rumor' ? 'LEAK' : cluster.verdict.toUpperCase()} ]
+          </span>
+          <span className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-2 py-0.5 font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+            {cluster.category}
+          </span>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`rounded-md border px-2 py-0.5 font-[var(--font-mono)] text-[11px] font-medium ${VERDICT_STYLES[cluster.verdict] || VERDICT_STYLES.Corroborated}`}
-              >
-                {cluster.verdict}
-              </span>
-              <span className="rounded-md border border-white/12 bg-white/5 px-2 py-0.5 text-[11px] text-[var(--color-mist)]">
-                {cluster.category}
-              </span>
-            </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onToggleBookmark(cluster)}
+            disabled={isSavingBookmark}
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-pixel text-[11px] uppercase transition ${
+              isBookmarked
+                ? 'border-[var(--color-amber)] bg-[var(--color-amber)]/15 text-[var(--color-amber)]'
+                : 'border-[var(--color-grid-line)] bg-[var(--color-stone-void)] text-[var(--color-bone)] hover:border-[var(--color-grid-strong)]'
+            }`}
+          >
+            {isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+            <span>{isBookmarked ? 'SAVED' : 'SAVE'}</span>
+          </button>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onToggleBookmark(cluster)}
-                disabled={isSavingBookmark}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                  isBookmarked
-                    ? 'border-[var(--color-gold)]/50 bg-[var(--color-gold)]/15 text-[var(--color-gold)]'
-                    : 'border-white/15 bg-white/5 text-[var(--color-ivory)] hover:border-[var(--color-cyan-veil)]/50'
-                }`}
-              >
-                {isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
-                <span>{isBookmarked ? 'Saved' : 'Save'}</span>
-              </button>
-
-              {onCloseMobile && (
-                <button
-                  type="button"
-                  onClick={onCloseMobile}
-                  aria-label="Close details"
-                  className="rounded-lg border border-white/12 p-1.5 text-[var(--color-mist)] hover:text-[var(--color-ivory)] lg:hidden"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-1.5 font-[var(--font-mono)] text-[10px] text-[var(--color-mist-dim)]">
-            {painting.title} · {painting.artist} ({painting.year})
-          </div>
+          {cluster.primaryUrl && (
+            <a
+              href={cluster.primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-2.5 py-1 font-pixel text-[11px] uppercase text-[var(--color-bone)] transition hover:border-[var(--color-amber)] hover:text-[var(--color-amber)]"
+            >
+              <span>OPEN</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
         </div>
       </div>
 
-      <h2 className="mt-4 font-[var(--font-display)] text-xl leading-snug font-medium text-[var(--color-ivory)]">
-        {cluster.headline}
-      </h2>
-
-      {cluster.summary && (
-        <p className="mt-2 text-sm leading-relaxed text-[var(--color-mist)]">
-          {cluster.summary}
-        </p>
-      )}
+      {/* Headline & Summary */}
+      <div>
+        <h2 className="text-base leading-snug font-semibold text-[var(--color-bone)] sm:text-[17px]">
+          {cluster.headline}
+        </h2>
+        {cluster.summary && (
+          <p className="mt-2 text-sm leading-relaxed text-[var(--color-ash)]">
+            {cluster.summary}
+          </p>
+        )}
+      </div>
 
       {/* Agentic Workflow Takeaway */}
-      <div className="mt-4 rounded-xl border border-[var(--color-cyan-veil)]/28 bg-[var(--color-cyan-veil)]/[0.07] p-3.5">
-        <div className="flex items-center gap-1.5 font-[var(--font-mono)] text-[11px] font-medium text-[var(--color-cyan-bright)]">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Agentic Workflow Takeaway</span>
+      <div className="cloister-panel-inset p-3">
+        <div className="font-pixel text-[11px] uppercase text-[var(--color-amber)]">
+          ░ AGENTIC_TAKEAWAY
         </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ivory)]/92">
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-bone)]/92">
           {cluster.agenticTakeaway}
         </p>
       </div>
 
-      {/* ML Score Breakdown */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="rounded-xl border border-white/10 bg-[#090E14]/75 p-2.5">
-          <div className="text-[11px] text-[var(--color-mist)]">Signal</div>
-          <div className="mt-0.5 font-[var(--font-mono)] text-base font-semibold text-[var(--color-ivory)] tabular-nums">
-            {cluster.signalScore}
-            <span className="text-[11px] font-normal text-[var(--color-mist-dim)]">/100</span>
+      {/* Tabular ML Breakdown (Departure Mono Style) */}
+      <div className="cloister-panel-inset p-3">
+        <div className="mb-2 flex items-center justify-between font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+          <span>[ PARAMETER ]</span>
+          <span>[ VALUE / METER ]</span>
+        </div>
+        <div className="space-y-1.5 font-pixel text-[11px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[var(--color-ash)]">SIGNAL_SCORE</span>
+            <span className="text-[var(--color-bone)]">
+              <span className="text-[var(--color-verdigris)]">{blockMeter(cluster.signalScore)}</span>{' '}
+              {String(cluster.signalScore).padStart(2, '0')}%
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[var(--color-ash)]">BURST_VELOCITY</span>
+            <span className="text-[var(--color-amber)]">
+              {blockMeter(velocityPct)}{' '}
+              {cluster.velocityZScore >= 0
+                ? `+${cluster.velocityZScore.toFixed(2)}`
+                : cluster.velocityZScore.toFixed(2)}
+              σ
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[var(--color-ash)]">CORROBORATION</span>
+            <span className="text-[var(--color-bone)]">
+              <span className="text-[var(--color-bone)]/80">{blockMeter(cluster.corroborationScore)}</span>{' '}
+              {cluster.corroborationScore}%
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[var(--color-ash)]">AGENTIC_FIT</span>
+            <span className="text-[var(--color-bone)]">
+              <span className="text-[var(--color-verdigris)]">{blockMeter(cluster.agenticUtilityScore)}</span>{' '}
+              {cluster.agenticUtilityScore}%
+            </span>
           </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-[#090E14]/75 p-2.5">
-          <div className="text-[11px] text-[var(--color-mist)]">Velocity</div>
-          <div className="mt-0.5 font-[var(--font-mono)] text-base font-semibold text-[var(--color-cyan-bright)] tabular-nums">
-            {cluster.velocityZScore >= 0 ? `+${cluster.velocityZScore.toFixed(2)}` : cluster.velocityZScore.toFixed(2)}σ
-          </div>
-        </div>
-        <div className="rounded-xl border border-white/10 bg-[#090E14]/75 p-2.5">
-          <div className="text-[11px] text-[var(--color-mist)]">Corrob.</div>
-          <div className="mt-0.5 font-[var(--font-mono)] text-base font-semibold text-[var(--color-gold)] tabular-nums">
-            {cluster.corroborationScore}%
-          </div>
-        </div>
-        <div className="rounded-xl border border-white/10 bg-[#090E14]/75 p-2.5">
-          <div className="text-[11px] text-[var(--color-mist)]">Agentic Fit</div>
-          <div className="mt-0.5 font-[var(--font-mono)] text-base font-semibold text-[var(--color-ivory)] tabular-nums">
-            {cluster.agenticUtilityScore}%
-          </div>
-        </div>
+        {cluster.rationale && (
+          <p className="mt-2.5 border-t border-[var(--color-grid-line)] pt-2 text-xs text-[var(--color-ash)]">
+            {cluster.rationale}
+          </p>
+        )}
       </div>
 
-      {cluster.rationale && (
-        <p className="mt-3 text-xs text-[var(--color-mist)]">
-          <span className="font-medium text-[var(--color-ivory)]">Classifier note:</span> {cluster.rationale}
-        </p>
-      )}
-
+      {/* Entity Tags */}
       {cluster.entities.length > 0 && (
-        <div className="mt-3.5 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {cluster.entities.map((entity) => (
             <span
               key={entity}
-              className="rounded-md border border-[var(--color-cyan-veil)]/20 bg-[var(--color-obsidian-soft)] px-2 py-0.5 font-[var(--font-mono)] text-[11px] text-[var(--color-mist)]"
+              className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-2 py-0.5 font-pixel text-[11px] uppercase text-[var(--color-ash)]"
             >
               {entity}
             </span>
@@ -190,53 +224,37 @@ export function SignalInspector({
         </div>
       )}
 
-      {/* Cross-Platform Clustered Sources */}
-      <div className="mt-5 border-t border-white/10 pt-4">
-        <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-ivory)]">
-            <Layers className="h-4 w-4 text-[var(--color-cyan-veil)]" />
-            <span>Clustered Sources ({cluster.posts.length})</span>
-          </h3>
-          {cluster.primaryUrl && (
-            <a
-              href={cluster.primaryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-[var(--font-mono)] text-xs text-[var(--color-cyan-bright)] hover:underline"
-            >
-              <span>Open Link</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          )}
+      {/* Clustered Cross-Platform Sources */}
+      <div className="border-t border-[var(--color-grid-line)] pt-3">
+        <div className="font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+          ░ CLUSTERED_SOURCES ({cluster.posts.length})
         </div>
 
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-2.5 space-y-2">
           {cluster.posts.map((post) => (
             <li
               key={post.id}
-              className="rounded-xl border border-white/10 bg-[#090E14]/75 p-3 transition hover:border-[var(--color-cyan-veil)]/35"
+              className="cloister-panel-inset p-2.5 transition hover:border-[var(--color-grid-strong)]"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--color-mist)]">
-                <span className="font-medium text-[var(--color-ivory)]">
-                  {PLATFORM_LABELS[post.platform] || post.platform} · {post.sourceName}
+              <div className="flex items-center justify-between gap-2 font-pixel text-[11px] text-[var(--color-ash)]">
+                <span className="text-[var(--color-verdigris)]">
+                  [{PLATFORM_LABELS[post.platform] || post.platform}] {post.sourceName}
                 </span>
-                <span className="font-[var(--font-mono)] tabular-nums">
-                  {formatTime(post.publishedAt)}
-                </span>
+                <span>{formatTime(post.publishedAt)}</span>
               </div>
               <a
                 href={post.url || post.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 block text-sm text-[var(--color-ivory)] hover:text-[var(--color-cyan-bright)]"
+                className="mt-1 block text-xs leading-snug font-medium text-[var(--color-bone)] hover:text-[var(--color-amber)]"
               >
                 {post.title}
               </a>
-              <div className="mt-1.5 flex flex-wrap items-center gap-3 font-[var(--font-mono)] text-[11px] text-[var(--color-mist-dim)] tabular-nums">
-                <span>by {post.author}</span>
-                <span>score {post.score}</span>
-                <span>comments {post.comments}</span>
-                <span>z={post.velocityZ.toFixed(2)}</span>
+              <div className="mt-1 flex flex-wrap gap-3 font-pixel text-[11px] text-[var(--color-ash-dim)]">
+                <span>BY:{post.author}</span>
+                <span>PTS:{post.score}</span>
+                <span>CMT:{post.comments}</span>
+                <span>Z:{post.velocityZ.toFixed(2)}</span>
               </div>
             </li>
           ))}

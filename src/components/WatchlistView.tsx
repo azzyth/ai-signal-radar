@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, Radio, RefreshCw, Trash2 } from 'lucide-react';
+import { Plus, RefreshCw, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { DefaultLeaker, WatchlistSource } from '../types';
 
@@ -76,50 +76,54 @@ export function WatchlistView({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section className="veil-panel rounded-2xl p-5 sm:p-6">
-        <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
-          Track a Leaker, Subreddit, or X Bridge
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <section className="cloister-panel p-4 sm:p-5">
+        <h2 className="border-b border-[var(--color-grid-line)] pb-3 font-pixel text-xs uppercase text-[var(--color-bone)]">
+          ░ TRACK_SOURCE // LEAKER, SUBREDDIT OR X_BRIDGE
         </h2>
-        <p className="mt-1.5 text-sm text-[var(--color-mist)]">
-          Add custom Reddit communities or paste an RSSHub / Nitter bridge URL for X leakers. Your
-          custom sources merge directly into live clustering on sync.
+        <p className="mt-3 text-xs leading-relaxed text-[var(--color-ash)]">
+          Add custom Reddit communities or paste an RSSHub / Nitter bridge URL for X leakers. Custom
+          sources merge into live clustering when you sync.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs text-[var(--color-mist)]">
-              <span className="mb-1.5 block font-medium text-[var(--color-ivory)]">Source Type</span>
+            <label className="block">
+              <span className="mb-1 block font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+                SOURCE_TYPE
+              </span>
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value as 'x' | 'reddit' | 'rss')}
-                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3 py-2 text-sm text-[var(--color-ivory)]"
+                className="w-full border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-3 py-2 font-pixel text-xs text-[var(--color-bone)]"
               >
-                <option value="x">X / Twitter Leaker (Bridge or API)</option>
-                <option value="reddit">Reddit Subreddit</option>
-                <option value="rss">Custom AI Blog / RSS</option>
+                <option value="x">X / TWITTER LEAKER</option>
+                <option value="reddit">REDDIT SUBREDDIT</option>
+                <option value="rss">CUSTOM AI RSS FEED</option>
               </select>
             </label>
 
-            <label className="block text-xs text-[var(--color-mist)]">
-              <span className="mb-1.5 block font-medium text-[var(--color-ivory)]">Primary Focus</span>
+            <label className="block">
+              <span className="mb-1 block font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+                PRIMARY_FOCUS
+              </span>
               <select
                 value={focusTag}
                 onChange={(e) => setFocusTag(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3 py-2 text-sm text-[var(--color-ivory)]"
+                className="w-full border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-3 py-2 font-pixel text-xs text-[var(--color-bone)]"
               >
                 {FOCUS_TAGS.map((tag) => (
                   <option key={tag} value={tag}>
-                    {tag}
+                    {tag.toUpperCase()}
                   </option>
                 ))}
               </select>
             </label>
           </div>
 
-          <label className="block text-xs text-[var(--color-mist)]">
-            <span className="mb-1.5 block font-medium text-[var(--color-ivory)]">
-              {platform === 'reddit' ? 'Subreddit Name' : platform === 'x' ? 'X Handle' : 'Feed Label'}
+          <label className="block">
+            <span className="mb-1 block font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+              {platform === 'reddit' ? 'SUBREDDIT' : platform === 'x' ? 'X_HANDLE' : 'FEED_LABEL'}
             </span>
             <input
               type="text"
@@ -128,49 +132,45 @@ export function WatchlistView({
               onChange={(e) => setHandle(e.target.value)}
               placeholder={
                 platform === 'reddit'
-                  ? 'e.g. LocalLLaMA or ClaudeCode'
+                  ? 'LocalLLaMA'
                   : platform === 'x'
-                    ? 'e.g. @testingcatalog'
-                    : 'e.g. Anthropic Engineering'
+                    ? '@testingcatalog'
+                    : 'Anthropic Engineering'
               }
-              className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3.5 py-2 text-sm text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
+              className="w-full border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-3 py-2 text-sm text-[var(--color-bone)] placeholder:text-[var(--color-ash-dim)]"
             />
           </label>
 
           {platform !== 'reddit' && (
-            <label className="block text-xs text-[var(--color-mist)]">
-              <span className="mb-1.5 block font-medium text-[var(--color-ivory)]">
-                {platform === 'x' ? 'Optional RSSHub / Nitter Bridge URL' : 'RSS / Atom Feed URL'}
+            <label className="block">
+              <span className="mb-1 block font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+                {platform === 'x' ? 'RSSHUB / NITTER BRIDGE URL (OPTIONAL)' : 'RSS / ATOM URL'}
               </span>
               <input
                 type="url"
                 maxLength={500}
                 value={feedUrl}
                 onChange={(e) => setFeedUrl(e.target.value)}
-                placeholder={
-                  platform === 'x'
-                    ? 'https://rsshub.example/twitter/user/testingcatalog'
-                    : 'https://example.com/feed.xml'
-                }
-                className="w-full rounded-xl border border-white/15 bg-[#090E14] px-3.5 py-2 font-[var(--font-mono)] text-xs text-[var(--color-ivory)] placeholder:text-[var(--color-mist-dim)]"
+                placeholder="https://rsshub.example/twitter/user/testingcatalog"
+                className="w-full border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-3 py-2 font-pixel text-xs text-[var(--color-bone)] placeholder:text-[var(--color-ash-dim)]"
               />
             </label>
           )}
 
           {formError && (
-            <p role="alert" className="text-xs text-[#eb918c]">
-              {formError}
+            <p role="alert" className="font-pixel text-[11px] text-[var(--color-crimson)]">
+              [ERR] {formError}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--color-cyan-veil)] px-4 py-2 text-xs font-semibold text-[#081016] transition hover:bg-[var(--color-cyan-bright)] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 bg-[var(--color-amber)] px-3.5 py-2 font-pixel text-[11px] uppercase text-[#121311] transition hover:brightness-110 disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>{user ? 'Add to Watchlist' : 'Sign in & Save Source'}</span>
+              <span>{user ? 'ADD_TO_WATCHLIST' : 'SIGN_IN_&_SAVE'}</span>
             </button>
 
             {user && watchlists.length > 0 && (
@@ -178,46 +178,44 @@ export function WatchlistView({
                 type="button"
                 onClick={onSyncWithWatchlist}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-cyan-veil)]/35 bg-white/5 px-3.5 py-2 text-xs text-[var(--color-ivory)] transition hover:border-[var(--color-cyan-bright)]"
+                className="inline-flex items-center gap-1.5 border border-[var(--color-grid-strong)] bg-[var(--color-stone-void)] px-3 py-2 font-pixel text-[11px] uppercase text-[var(--color-bone)] hover:border-[var(--color-verdigris)]"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[var(--color-cyan-bright)] ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span>Sync with My Watchlist</span>
+                <RefreshCw className={`h-3.5 w-3.5 text-[var(--color-verdigris)] ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>SYNC_MY_WATCHLIST</span>
               </button>
             )}
           </div>
         </form>
 
-        <div className="mt-6 border-t border-white/10 pt-5">
-          <h3 className="text-sm font-medium text-[var(--color-ivory)]">
-            Your Custom Watchlist ({watchlists.length})
+        <div className="mt-5 border-t border-[var(--color-grid-line)] pt-4">
+          <h3 className="font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+            YOUR_CUSTOM_SOURCES ({watchlists.length})
           </h3>
           {!user ? (
-            <p className="mt-2 text-xs text-[var(--color-mist)]">
-              Sign in with Google when adding a source to keep your personal watchlist synced across PC and Android.
+            <p className="mt-2 text-xs text-[var(--color-ash)]">
+              Sign in with Google when saving a source to sync your watchlist across PC and Android.
             </p>
           ) : watchlists.length === 0 ? (
-            <p className="mt-2 text-xs text-[var(--color-mist)]">
-              No custom sources yet. Add an X leaker bridge or subreddit above to expand live ingestion.
+            <p className="mt-2 text-xs text-[var(--color-ash)]">
+              No custom sources yet. Add an X bridge URL or subreddit above.
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
               {watchlists.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#090E14]/75 px-3.5 py-2.5"
+                  className="cloister-panel-inset flex items-center justify-between gap-3 px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-[var(--color-cyan-veil)]/15 px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase text-[var(--color-cyan-bright)]">
+                    <div className="flex items-center gap-2 font-pixel text-[11px]">
+                      <span className="bg-[var(--color-verdigris)] px-1.5 py-0.5 uppercase text-[#121311]">
                         {item.platform}
                       </span>
-                      <span className="truncate text-sm font-medium text-[var(--color-ivory)]">
-                        {item.handle}
-                      </span>
-                      <span className="text-xs text-[var(--color-mist)]">· {item.focusTag}</span>
+                      <span className="truncate text-[var(--color-bone)]">{item.handle}</span>
+                      <span className="text-[var(--color-ash-dim)]">· {item.focusTag}</span>
                     </div>
                     {item.feedUrl && (
-                      <div className="mt-0.5 truncate font-[var(--font-mono)] text-[11px] text-[var(--color-mist-dim)]">
+                      <div className="mt-1 truncate font-pixel text-[11px] text-[var(--color-ash-dim)]">
                         {item.feedUrl}
                       </div>
                     )}
@@ -226,7 +224,7 @@ export function WatchlistView({
                     type="button"
                     onClick={() => onDeleteSource(item.id)}
                     aria-label={`Remove ${item.handle}`}
-                    className="rounded-lg p-1.5 text-[var(--color-mist)] transition hover:bg-white/10 hover:text-[#eb918c]"
+                    className="p-1 text-[var(--color-ash)] hover:text-[var(--color-crimson)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -237,52 +235,48 @@ export function WatchlistView({
         </div>
       </section>
 
-      <section className="space-y-5">
-        <div className="veil-panel rounded-2xl p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Radio className="h-4 w-4 text-[var(--color-cyan-bright)]" />
-            <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
-              Active Built-in Reddit &amp; Research Feeds
-            </h2>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+      <section className="space-y-4">
+        <div className="cloister-panel p-4 sm:p-5">
+          <h2 className="border-b border-[var(--color-grid-line)] pb-3 font-pixel text-xs uppercase text-[var(--color-bone)]">
+            ░ ACTIVE_BUILT_IN_FEEDS
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2 font-pixel text-[11px]">
+            <span className="border border-[var(--color-verdigris)]/50 bg-[var(--color-verdigris)]/12 px-2 py-1 text-[var(--color-verdigris)]">
+              HACKER_NEWS (14D)
+            </span>
+            <span className="border border-[var(--color-verdigris)]/50 bg-[var(--color-verdigris)]/12 px-2 py-1 text-[var(--color-verdigris)]">
+              HF_DAILY_PAPERS
+            </span>
+            <span className="border border-[var(--color-verdigris)]/50 bg-[var(--color-verdigris)]/12 px-2 py-1 text-[var(--color-verdigris)]">
+              ARXIV_CS_AI
+            </span>
+            <span className="border border-[var(--color-verdigris)]/50 bg-[var(--color-verdigris)]/12 px-2 py-1 text-[var(--color-verdigris)]">
+              OPENAI_&_HF_LABS
+            </span>
             {defaultSubreddits.map((sub) => (
               <span
                 key={sub}
-                className="rounded-lg border border-[var(--color-cyan-veil)]/35 bg-[var(--color-cyan-veil)]/12 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-ivory)]"
+                className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-2 py-1 text-[var(--color-ash)]"
               >
                 r/{sub}
               </span>
             ))}
-            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
-              Hacker News (Agentic)
-            </span>
-            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
-              arXiv cs.AI
-            </span>
-            <span className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-mist)]">
-              Hugging Face &amp; Lab RSS
-            </span>
           </div>
         </div>
 
-        <div className="veil-panel rounded-2xl p-5 sm:p-6">
-          <h2 className="font-[var(--font-display)] text-xl text-[var(--color-ivory)]">
-            Curated X / Twitter AI Leaker Roster
+        <div className="cloister-panel p-4 sm:p-5">
+          <h2 className="border-b border-[var(--color-grid-line)] pb-3 font-pixel text-xs uppercase text-[var(--color-bone)]">
+            ░ CURATED_X_LEAKER_ROSTER
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--color-mist)]">
-            Automatically queried when an X API bearer token or RSS bridge URL is connected. Click
-            any handle to prefill the bridge form.
+          <p className="mt-2 text-xs text-[var(--color-ash)]">
+            Click Prefill to bind any handle with an RSSHub / Nitter bridge URL.
           </p>
-
-          <ul className="mt-4 divide-y divide-white/8">
+          <ul className="mt-3 divide-y divide-[var(--color-grid-line)]">
             {defaultLeakers.map((leaker) => (
               <li key={leaker.handle} className="flex items-center justify-between gap-3 py-2.5">
                 <div>
-                  <div className="font-[var(--font-mono)] text-sm font-medium text-[var(--color-ivory)]">
-                    {leaker.handle}
-                  </div>
-                  <div className="text-xs text-[var(--color-mist)]">{leaker.note}</div>
+                  <div className="font-pixel text-xs text-[var(--color-bone)]">{leaker.handle}</div>
+                  <div className="text-xs text-[var(--color-ash)]">{leaker.note}</div>
                 </div>
                 <button
                   type="button"
@@ -291,9 +285,9 @@ export function WatchlistView({
                     setHandle(leaker.handle);
                     setFocusTag(leaker.focus);
                   }}
-                  className="rounded-lg border border-[var(--color-cyan-veil)]/30 px-2.5 py-1 font-[var(--font-mono)] text-xs text-[var(--color-cyan-bright)] transition hover:bg-[var(--color-cyan-veil)]/16"
+                  className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)] px-2.5 py-1 font-pixel text-[11px] uppercase text-[var(--color-amber)] transition hover:border-[var(--color-amber)]"
                 >
-                  Prefill
+                  PREFILL
                 </button>
               </li>
             ))}

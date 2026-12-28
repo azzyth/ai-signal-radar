@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "snappy-tribute-24flp",
+    "production": "snappy-tribute-24flp"
+  }
+}

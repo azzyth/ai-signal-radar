@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "SignalCluster": {
+      "title": "SignalCluster",
+      "description": "Deduplicated and ML-scored agentic AI news or leak cluster aggregated across Reddit, Hacker News, arXiv, lab feeds, and X bridges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 280 },
+        "summary": { "type": "string", "maxLength": 900 },
+        "category": { "type": "string", "maxLength": 48 },
+        "verdict": { "type": "string", "maxLength": 32 },
+        "signalScore": { "type": "number" },
+        "velocityZScore": { "type": "number" },
+        "corroborationScore": { "type": "number" },
+        "agenticUtilityScore": { "type": "number" },
+        "sourceCount": { "type": "number" },
+        "platforms": { "type": "array" },
+        "entities": { "type": "array" },
+        "agenticTakeaway": { "type": "string", "maxLength": 400 },
+        "primaryUrl": { "type": "string", "maxLength": 600 },
+        "publishedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "posts": { "type": "array" }
+      },
+      "required": ["id", "headline", "category", "verdict", "signalScore", "publishedAt"]
+    },
+    "DriftSnapshot": {
+      "title": "DriftSnapshot",
+      "description": "Population Stability Index (PSI) topic and source drift snapshot comparing recent 24h distribution against the rolling baseline.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "generatedAt": { "type": "string", "maxLength": 64 },
+        "overallPsi": { "type": "number" },
+        "driftState": { "type": "string", "maxLength": 32 },
+        "totalRawPosts": { "type": "number" },
+        "totalClusters": { "type": "number" },
+        "dedupRatio": { "type": "number" },
+        "gaitState": { "type": "string", "maxLength": 24 },
+        "topicDistribution": { "type": "array" },
+        "sourceHealth": { "type": "array" }
+      },
+      "required": ["id", "generatedAt", "overallPsi", "driftState"]
+    },
+    "UserBookmark": {
+      "title": "UserBookmark",
+      "description": "A user's saved signal cluster for later agentic workflow adoption.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "clusterId": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 280 },
+        "category": { "type": "string", "maxLength": 48 },
+        "verdict": { "type": "string", "maxLength": 32 },
+        "signalScore": { "type": "number" },
+        "primaryUrl": { "type": "string", "maxLength": 600 },
+        "note": { "type": "string", "maxLength": 400 },
+        "savedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "clusterId", "headline", "category", "verdict", "primaryUrl", "savedAt"]
+    },
+    "WatchlistSource": {
+      "title": "WatchlistSource",
+      "description": "A user's custom tracked leaker handle, subreddit, or RSS bridge source.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "platform": { "type": "string", "maxLength": 24 },
+        "handle": { "type": "string", "maxLength": 80 },
+        "feedUrl": { "type": "string", "maxLength": 500 },
+        "focusTag": { "type": "string", "maxLength": 48 },
+        "credibilityWeight": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerId", "platform", "handle", "focusTag", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clusters/{clusterId}": {
+      "schema": "SignalCluster",
+      "description": "Server-ingested and ML-clustered AI signals (public read, server-only write)"
+    },
+    "/driftSnapshots/{snapshotId}": {
+      "schema": "DriftSnapshot",
+      "description": "Server-computed PSI drift and pipeline health snapshots (public read, server-only write)"
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": "UserBookmark",
+      "description": "Signed-in users' bookmarked signal clusters (owner-only read and write)"
+    },
+    "/watchlists/{watchlistId}": {
+      "schema": "WatchlistSource",
+      "description": "Signed-in users' custom tracked leakers, subreddits, and RSS bridge URLs (owner-only read and write)"
+    }
+  }
+}

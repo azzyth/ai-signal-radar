@@ -1,7 +1,5 @@
 import { Bookmark, BookmarkCheck, ExternalLink, X } from 'lucide-react';
 import type { SignalCluster, SignalVerdict } from '../types';
-import { getPaintingForCategory, type MedievalPainting } from '../lib/paintings';
-import { AsciiDitherPlate } from './AsciiDitherPlate';
 
 interface SignalInspectorProps {
   cluster: SignalCluster | null;
@@ -9,8 +7,6 @@ interface SignalInspectorProps {
   isSavingBookmark: boolean;
   onToggleBookmark: (cluster: SignalCluster) => void;
   onCloseMobile?: () => void;
-  overridePainting?: MedievalPainting | null;
-  onSelectPainting?: (painting: MedievalPainting) => void;
 }
 
 export function blockMeter(percent: number, slots = 10): string {
@@ -51,55 +47,48 @@ export function SignalInspector({
   isSavingBookmark,
   onToggleBookmark,
   onCloseMobile,
-  overridePainting,
-  onSelectPainting,
 }: SignalInspectorProps) {
-  const painting = overridePainting || getPaintingForCategory(cluster?.category);
-  const plateCode = cluster ? `SIG_${cluster.id.slice(-4).toUpperCase()}` : 'PLATE_0000';
-
   if (!cluster) {
     return (
       <aside className="cloister-panel p-4 sm:p-5">
-        <AsciiDitherPlate
-          painting={painting}
-          plateCode={plateCode}
-          onSelectPainting={onSelectPainting}
-        />
-        <p className="mt-4 border-t border-[var(--color-grid-line)] pt-4 font-pixel text-[11px] text-[var(--color-ash)]">
+        <div className="border-b border-[var(--color-grid-line)] pb-2 font-pixel text-[11px] uppercase text-[var(--color-ash)]">
+          ░ SIGNAL_INSPECTOR
+        </div>
+        <p className="mt-4 font-pixel text-[11px] text-[var(--color-ash)]">
           SELECT A ROW FROM THE DEPARTURE BOARD TO INSPECT CROSS-PLATFORM CLUSTERS AND ML WEIGHTS.
         </p>
       </aside>
     );
   }
 
+  const plateCode = `SIG_${cluster.id.slice(-4).toUpperCase()}`;
   const velocityPct = Math.max(0, Math.min(100, Math.round(((cluster.velocityZScore + 1) / 4) * 100)));
 
   return (
     <aside className="cloister-panel space-y-4 p-4 sm:p-5">
-      {/* Top Action Strip on mobile */}
-      {onCloseMobile && (
-        <div className="flex items-center justify-between border-b border-[var(--color-grid-line)] pb-2 lg:hidden">
-          <span className="font-pixel text-[11px] text-[var(--color-amber)]">SIGNAL_DETAIL</span>
+      {/* Compact Inspector Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-grid-line)] pb-2">
+        <span className="font-pixel text-[11px] uppercase text-[var(--color-bone)]">
+          ░ INSPECTOR // {plateCode}
+        </span>
+        {onCloseMobile ? (
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close details"
-            className="border border-[var(--color-grid-line)] p-1 text-[var(--color-ash)] hover:text-[var(--color-bone)]"
+            className="border border-[var(--color-grid-line)] p-1 text-[var(--color-ash)] hover:text-[var(--color-bone)] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
-      )}
-
-      {/* Medieval Oil Painting Plate + Live 1-Bit Dither Preview */}
-      <AsciiDitherPlate
-        painting={painting}
-        plateCode={plateCode}
-        onSelectPainting={onSelectPainting}
-      />
+        ) : (
+          <span className="font-pixel text-[11px] text-[var(--color-ash-dim)]">
+            {cluster.posts.length} {cluster.posts.length === 1 ? 'SOURCE' : 'SOURCES'}
+          </span>
+        )}
+      </div>
 
       {/* Verdict + Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-grid-line)] pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`px-2 py-0.5 font-pixel text-[11px] font-normal uppercase ${

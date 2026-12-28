@@ -42,9 +42,10 @@ import type {
   WatchlistSource,
 } from './types';
 import { blockMeter, SignalInspector, VERDICT_STAMP } from './components/SignalInspector';
+import { AsciiPaintingBackdrop } from './components/AsciiPaintingBackdrop';
 import { DriftDashboard } from './components/DriftDashboard';
 import { WatchlistView } from './components/WatchlistView';
-import type { MedievalPainting } from './lib/paintings';
+import { MEDIEVAL_PAINTINGS, type MedievalPainting } from './lib/paintings';
 
 type ActiveTab = 'feed' | 'drift' | 'watchlist' | 'saved';
 
@@ -90,7 +91,8 @@ export default function App() {
     'singularity',
   ]);
   const [defaultLeakers, setDefaultLeakers] = useState<DefaultLeaker[]>([]);
-  const [overridePainting, setOverridePainting] = useState<MedievalPainting | null>(null);
+  const [activePainting, setActivePainting] = useState<MedievalPainting>(MEDIEVAL_PAINTINGS[0]);
+  const [showAsciiBg, setShowAsciiBg] = useState(true);
   const [utcTime, setUtcTime] = useState(() => formatUtcClock(new Date()));
 
   const [isLoading, setIsLoading] = useState(true);
@@ -371,9 +373,11 @@ export default function App() {
   const standaloneUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   return (
-    <div className="min-h-screen pb-20 text-[var(--color-bone)] lg:pb-10">
+    <div className="relative min-h-screen pb-20 text-[var(--color-bone)] lg:pb-10">
+      <AsciiPaintingBackdrop painting={activePainting} showAscii={showAsciiBg} />
+
       {/* Top Cloister Phosphor Command Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--color-grid-line)] bg-[var(--color-stone-void)]/96">
+      <header className="sticky top-0 z-30 border-b border-[var(--color-grid-line)] bg-[var(--color-stone-void)]/82 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           {/* Left: Brand & Status */}
           <div className="flex items-center gap-4">
@@ -466,7 +470,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1480px] space-y-4 px-4 pt-4 sm:px-6">
+      <main className="relative z-10 mx-auto max-w-[1480px] space-y-4 px-4 pt-4 sm:px-6">
         {(authBanner || showOpenInBrowserLink) && (
           <div
             role="alert"
@@ -642,21 +646,19 @@ export default function App() {
                           tabIndex={0}
                           onClick={() => {
                             setSelectedId(cluster.id);
-                            setOverridePainting(null);
                             setMobileDrawerOpen(true);
                           }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
                               setSelectedId(cluster.id);
-                              setOverridePainting(null);
                               setMobileDrawerOpen(true);
                             }
                           }}
                           className={`cursor-pointer px-4 py-3 transition ${
                             isSelected
-                              ? 'bg-[var(--color-stone-elevated)] ring-1 ring-inset ring-[var(--color-amber)]'
-                              : 'hover:bg-[var(--color-stone-hover)]'
+                              ? 'bg-[var(--color-stone-elevated)]/85 ring-1 ring-inset ring-[var(--color-amber)]'
+                              : 'hover:bg-[var(--color-stone-hover)]/70'
                           }`}
                         >
                           {/* Desktop Tabular Departure Row */}
@@ -754,15 +756,13 @@ export default function App() {
               </section>
             </div>
 
-            {/* Right Column: Sticky Medieval Plate + 1-Bit Dither Inspector */}
+            {/* Right Column: Sticky Signal Inspector */}
             <div className="sticky top-[74px] hidden lg:block">
               <SignalInspector
                 cluster={selectedCluster}
                 isBookmarked={selectedCluster ? bookmarkedClusterIds.has(selectedCluster.id) : false}
                 isSavingBookmark={isSavingBookmark}
                 onToggleBookmark={handleToggleBookmark}
-                overridePainting={overridePainting}
-                onSelectPainting={setOverridePainting}
               />
             </div>
           </div>
@@ -848,12 +848,39 @@ export default function App() {
           </section>
         )}
 
-        {/* Bottom Technical Status Rail (Departure Mono homage) */}
-        <footer className="hidden items-center justify-between border-t border-[var(--color-grid-line)] pt-3 font-pixel text-[11px] text-[var(--color-ash-dim)] lg:flex">
+        {/* Bottom Technical Status Rail + Subtle Ambient Backdrop Controls */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-grid-line)] pt-3 font-pixel text-[11px] text-[var(--color-ash-dim)]">
           <span>
             OBSERVATORY // LIVE_PIPELINE · GAIT: {drift?.gaitState || 'TROT'} · CLUSTERS: {clusters.length}
           </span>
-          <span>TYPEFACE: DEPARTURE MONO (SIL OFL) · NO_GLOW_MATRIX</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5">
+              <span>BG:</span>
+              <select
+                aria-label="Select background painting"
+                value={activePainting.id}
+                onChange={(e) => {
+                  const found = MEDIEVAL_PAINTINGS.find((p) => p.id === e.target.value);
+                  if (found) setActivePainting(found);
+                }}
+                className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)]/85 px-1.5 py-0.5 font-pixel text-[11px] text-[var(--color-ash)] hover:border-[var(--color-grid-strong)]"
+              >
+                {MEDIEVAL_PAINTINGS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.shortLabel.toUpperCase()} ({p.year})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowAsciiBg((v) => !v)}
+              className="border border-[var(--color-grid-line)] bg-[var(--color-stone-void)]/85 px-1.5 py-0.5 font-pixel text-[11px] text-[var(--color-ash)] hover:border-[var(--color-amber)] hover:text-[var(--color-bone)]"
+            >
+              [ASCII: {showAsciiBg ? 'ON' : 'OFF'}]
+            </button>
+            <span className="hidden xl:inline">DEPARTURE MONO (SIL OFL)</span>
+          </div>
         </footer>
       </main>
 
@@ -873,8 +900,6 @@ export default function App() {
               isSavingBookmark={isSavingBookmark}
               onToggleBookmark={handleToggleBookmark}
               onCloseMobile={() => setMobileDrawerOpen(false)}
-              overridePainting={overridePainting}
-              onSelectPainting={setOverridePainting}
             />
           </div>
         </div>
